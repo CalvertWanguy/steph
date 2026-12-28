@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0908" />
+  <title>Invitation pour Stephy</title>
+  <meta name="description" content="Une petite attention préparée pour toi, Stephy." />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Invitation pour Stephy" />
+  <meta property="og:description" content="Wanguy a préparé quelque chose pour toi." />
+  <meta property="og:type" content="website" />
+
+  <!-- Fonts: clean modern neo-grotesque (Inter + Instrument Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Warm Ambient Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <!-- Confetti Canvas (confirmation finale) -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Background Audio -->
+  <audio id="bg-music" src="assets/music.mp3" loop preload="auto" playsinline></audio>
+
+  <!-- Top Bar -->
+  <header class="top-bar" id="top-bar">
+    <button type="button" class="back-btn squircle-sm" id="back-btn" aria-label="Retour" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+      <span>Retour</span>
+    </button>
+
+    <div class="step-dots squircle-sm" id="step-dots" hidden aria-label="Progression">
+      <span class="dot" data-dot="1"></span>
+      <span class="dot" data-dot="2"></span>
+      <span class="dot" data-dot="3"></span>
+    </div>
+
+    <button type="button" class="audio-pill squircle-sm" id="audio-toggle" aria-label="Activer ou couper la musique">
+      <span class="eq-bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span class="audio-label" id="audio-label">Activer le son</span>
+    </button>
+  </header>
+
+  <!-- Main App Container -->
+  <main class="app-shell">
+
+    <!-- ===================== ÉTAPE 0 : COUVERTURE ===================== -->
+    <section class="screen screen-cover active" id="screen-0" data-step="0">
+      <div class="cover-card squircle-lg">
+        <p class="eyebrow">Invitation</p>
+        <h1 class="hero-title">
+          <span class="greeting-word">Bonsoir</span> Stephy
+        </h1>
+        <p class="cover-subtitle">
+          J'ai préparé quelque chose pour toi.
+        </p>
+
+        <button type="button" class="btn-primary squircle-md" id="btn-open">
+          <span>Ouvrir</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <p class="sound-hint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+          La musique démarre automatiquement quand tu ouvres
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== ÉTAPE 1 : LE MOT DE WANGUY + MOT DE STEPHY ===================== -->
+    <section class="screen" id="screen-1" data-step="1" hidden>
+      <div class="card letter-card squircle-lg">
+        <h2 class="section-title">
+          <span class="greeting-word">Bonsoir</span> Stephy,
+        </h2>
+
+        <div class="letter-body">
+          <p class="reveal-line">
+            J'ai vraiment été ravi et surpris de te voir au <strong>Tacos Party</strong>. J'aime déjà l'énergie que tu dégages, t'es tellement douce et naturelle, c'est fou.
+          </p>
+          <p class="reveal-line">
+            Tu fais clairement partie des plus belles surprises de mon année, et je ne me le pardonnerais pas si je laissais passer l'occasion de t'inviter quelque part pour vraiment apprendre à te connaître.
+          </p>
+        </div>
+
+        <div class="letter-signature">
+          <span class="sig-name">Wanguy</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Champ : Laisse un mot pour Wanguy -->
+        <div class="note-section">
+          <label for="stephy-note" class="note-label">
+            <span>Laisse un mot pour Wanguy</span>
+            <span class="optional-tag">optionnel</span>
+          </label>
+          <textarea
+            id="stephy-note"
+            class="note-textarea squircle-md"
+            rows="3"
+            placeholder="Ecris ce que tu veux ici..."
+            maxlength="600"
+          ></textarea>
+          <div class="note-actions">
+            <button type="button" class="btn-secondary btn-save-note squircle-sm" id="btn-save-note">
+              <span>Enregistrer</span>
+            </button>
+            <span class="save-status" id="save-status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" class="btn-primary squircle-md" id="btn-to-step-2">
+            <span>Suivant</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ÉTAPE 2 : LIEUX, DATES & HEURES ===================== -->
+    <section class="screen" id="screen-2" data-step="2" hidden>
+      <div class="step-header">
+        <p class="eyebrow">La suite</p>
+        <h2 class="section-title">J'ai envie de te revoir</h2>
+        <p class="step-desc">
+          Choisis un ou plusieurs endroits qui te tentent, avec les dates et les heures qui t'arrangent. C'est toi qui décides.
+        </p>
+      </div>
+
+      <div class="venues-list" id="venues-list">
+        <!-- Généré par app.js -->
+      </div>
+
+      <p class="form-error squircle-md" id="step2-error" role="alert" hidden></p>
+
+      <div class="sticky-cta">
+        <button type="button" class="btn-primary squircle-md" id="btn-to-step-3">
+          <span>Voir le récapitulatif</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================== ÉTAPE 3 : RÉCAPITULATIF & ENVOI ===================== -->
+    <section class="screen" id="screen-3" data-step="3" hidden>
+      <div class="card summary-card squircle-lg">
+        <p class="eyebrow">Récapitulatif</p>
+        <h2 class="section-title">Tes choix</h2>
+        <p class="step-desc">
+          Vérifie avant de confirmer. Tout sera envoyé directement à Wanguy.
+        </p>
+
+        <div class="summary-blocks" id="summary-blocks">
+          <!-- Généré par app.js -->
+        </div>
+
+        <p class="form-error squircle-md" id="submit-error" role="alert" hidden></p>
+
+        <div class="card-footer stack">
+          <button type="button" class="btn-primary squircle-md" id="btn-confirm">
+            <span class="btn-text">Confirmer</span>
+            <span class="btn-loader" hidden></span>
+          </button>
+          <button type="button" class="btn-ghost squircle-md" id="btn-edit-choices">
+            Modifier mes choix
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ÉTAPE 4 : CONFIRMATION + CALENDRIER ===================== -->
+    <section class="screen" id="screen-4" data-step="4" hidden>
+      <div class="card success-card squircle-lg">
+        <div class="success-badge squircle-md" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+
+        <p class="eyebrow">Confirmé</p>
+        <h2 class="section-title">Merci Stephy</h2>
+        <p class="success-text">
+          Tes choix ont bien été envoyés à Wanguy. J'ai déjà hâte qu'on se voie.
+        </p>
+
+        <div class="calendar-box squircle-md">
+          <h3 class="calendar-title">Ajouter à ton calendrier</h3>
+          <p class="calendar-sub" id="calendar-summary-label"></p>
+
+          <div class="calendar-actions">
+            <a id="btn-gcal" class="btn-primary squircle-md" href="#" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="4" ry="4"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              <span>Google Calendar</span>
+            </a>
+
+            <button type="button" class="btn-secondary squircle-md" id="btn-ics">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Apple / Calendrier (.ics)</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-ghost squircle-md" id="btn-restart" style="margin-top: 14px;">
+          Revoir ou modifier mes choix
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
