@@ -597,7 +597,13 @@
     // Transition fluide et quasi instantanée vers l'écran de confirmation
     setTimeout(() => {
       state.submitted = true;
-      saveState();
+      // Vide le localStorage pour que tout soit réinitialisé si elle revient sur le lien plus tard,
+      // tout en gardant ses choix en mémoire pour les boutons Calendrier de cette session
+      try {
+        localStorage.removeItem(CONFIG.storageKey);
+      } catch {
+        // Ignore
+      }
       setConfirmLoading(false);
       goToStep(4);
     }, 350);
