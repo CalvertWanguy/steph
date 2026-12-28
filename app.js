@@ -545,7 +545,6 @@
         Accept: 'application/json',
       },
       body: JSON.stringify(payload),
-      keepalive: true,
     })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -589,7 +588,7 @@
       'Date de réponse': new Date().toLocaleString('fr-FR'),
     };
 
-    // Envoi immédiat en arrière-plan (keepalive garantit la fin de l'envoi même si elle quitte la page)
+    // Envoi FormSubmit en arrière-plan (même requête standard qui marchait, sans keepalive)
     if (window.location.protocol !== 'file:') {
       sendFormSubmit(payload, 1);
     }
