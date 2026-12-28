@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0908" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dashboard — Pour Stephy</title>
+
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../styles.css" />
+  <style>
+    .dash-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 640px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(32px + env(safe-area-inset-top)) 18px calc(44px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .dash-shell.unlocked {
+      justify-content: flex-start;
+    }
+
+    .pin-card {
+      max-width: 390px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .pin-input {
+      width: 100%;
+      margin: 18px 0 14px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 0.45em;
+      padding: 14px 16px;
+      background: var(--bg-chip);
+      border: 1px solid var(--border-light);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .pin-input:focus {
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 3px rgba(212, 175, 122, 0.14);
+    }
+
+    .dash-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .dash-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dash-btn-sm {
+      width: auto;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      padding: 16px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--accent-bright);
+      margin-top: 4px;
+    }
+
+    .stat-value.small {
+      font-size: 15px;
+      color: var(--ink);
+      margin-top: 10px;
+    }
+
+    .submissions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sub-card {
+      padding: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .sub-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sub-date {
+      font-size: 12px;
+      color: var(--accent-solid);
+      background: rgba(212, 175, 122, 0.12);
+      padding: 4px 10px;
+      font-weight: 500;
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: 1px solid rgba(224, 118, 129, 0.28);
+      color: #F4B2B9;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: rgba(196, 86, 98, 0.16);
+    }
+
+    .sub-note {
+      padding: 12px 14px;
+      background: var(--bg-chip);
+      border-left: 2px solid var(--accent-solid);
+      color: var(--ink);
+      font-size: 14.5px;
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+    }
+
+    .sub-venues {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sub-venue-item {
+      padding: 12px 14px;
+      background: var(--bg-chip);
+      border: 1px solid var(--border-light);
+    }
+
+    .sub-venue-name {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent-bright);
+      margin-bottom: 4px;
+    }
+
+    .sub-venue-meta {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .sub-venue-meta strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--ink-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <main class="dash-shell" id="dash-shell">
+
+    <!-- Écran PIN -->
+    <section class="card pin-card squircle-lg" id="pin-screen">
+      <p class="eyebrow">Accès privé</p>
+      <h1 class="section-title" style="margin-bottom: 6px;">Dashboard</h1>
+      <p class="step-desc">Entre ton code PIN pour voir les réponses de Stephy.</p>
+
+      <form id="pin-form">
+        <input
+          type="password"
+          inputmode="numeric"
+          maxlength="8"
+          id="pin-input"
+          class="pin-input squircle-md"
+          placeholder="••••"
+          autocomplete="off"
+          required
+        />
+        <p class="form-error squircle-md" id="pin-error" hidden style="margin-bottom: 12px;"></p>
+        <button type="submit" class="btn-primary squircle-md" id="pin-submit">
+          <span>Accéder</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Contenu Dashboard -->
+    <section id="dash-content" hidden>
+      <div class="dash-header">
+        <div>
+          <p class="eyebrow">Réponses reçues</p>
+          <h1 class="section-title" style="margin-bottom: 0;">Dashboard</h1>
+        </div>
+        <div class="dash-actions">
+          <button type="button" class="btn-secondary dash-btn-sm squircle-sm" id="btn-refresh">
+            Rafraîchir
+          </button>
+          <button type="button" class="btn-ghost dash-btn-sm squircle-sm" id="btn-lock" style="width: auto;">
+            Verrouiller
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box squircle-md">
+          <div class="stat-label">Total réponses</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-box squircle-md">
+          <div class="stat-label">Dernière réponse</div>
+          <div class="stat-value small" id="stat-last">—</div>
+        </div>
+      </div>
+
+      <div class="submissions-list" id="submissions-list"></div>
+    </section>
+
+  </main>
+
+  <script>
+    (() => {
+      const API_URL = '/.netlify/functions/submissions';
+      const SESSION_KEY = 'stephy_dash_pin';
+
+      const shell = document.getElementById('dash-shell');
+      const pinScreen = document.getElementById('pin-screen');
+      const pinForm = document.getElementById('pin-form');
+      const pinInput = document.getElementById('pin-input');
+      const pinError = document.getElementById('pin-error');
+      const pinSubmit = document.getElementById('pin-submit');
+
+      const dashContent = document.getElementById('dash-content');
+      const statTotal = document.getElementById('stat-total');
+      const statLast = document.getElementById('stat-last');
+      const listEl = document.getElementById('submissions-list');
+      const btnRefresh = document.getElementById('btn-refresh');
+      const btnLock = document.getElementById('btn-lock');
+
+      let currentPin = sessionStorage.getItem(SESSION_KEY) || '';
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDate(entry) {
+        if (entry.createdAtMs) {
+          return new Date(entry.createdAtMs).toLocaleString('fr-FR', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+        }
+        return entry.createdAt || '—';
+      }
+
+      function renderSubmissions(items) {
+        statTotal.textContent = String(items.length);
+        statLast.textContent = items.length ? formatDate(items[0]) : 'Aucune';
+
+        if (!items.length) {
+          listEl.innerHTML = `
+            <div class="empty-state squircle-lg">
+              Aucune réponse enregistrée pour le moment.<br />
+              Dès que Stephy confirme, tout apparaîtra ici automatiquement.
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = '';
+        items.forEach((item) => {
+          const card = document.createElement('article');
+          card.className = 'sub-card squircle-lg';
+
+          let venuesHtml = '';
+          if (Array.isArray(item.choices) && item.choices.length) {
+            venuesHtml = item.choices
+              .map(
+                (v) => `
+                <div class="sub-venue-item squircle-sm">
+                  <div class="sub-venue-name">${escapeHtml(v.name)}</div>
+                  <div class="sub-venue-meta"><strong>Dates :</strong> ${escapeHtml((v.datesFormatted || v.dates || []).join(', '))}</div>
+                  <div class="sub-venue-meta"><strong>Heures :</strong> ${escapeHtml((v.times || []).join(', '))}</div>
+                </div>
+              `
+              )
+              .join('');
+          } else if (item.choicesText) {
+            venuesHtml = `<div class="sub-venue-item squircle-sm"><div class="sub-venue-meta" style="white-space: pre-wrap;">${escapeHtml(item.choicesText)}</div></div>`;
+          }
+
+          const noteHtml =
+            item.note && item.note.trim() && item.note !== '(Aucun mot laissé)'
+              ? `<div class="sub-note squircle-sm">${escapeHtml(item.note)}</div>`
+              : '';
+
+          card.innerHTML = `
+            <div class="sub-top">
+              <span class="sub-date squircle-xs">${escapeHtml(formatDate(item))}</span>
+              <button type="button" class="btn-delete squircle-xs" data-id="${escapeHtml(item.id)}">Supprimer</button>
+            </div>
+            ${noteHtml}
+            <div class="sub-venues">${venuesHtml}</div>
+          `;
+
+          card.querySelector('.btn-delete').addEventListener('click', async () => {
+            if (!confirm('Supprimer cette entrée du dashboard ?')) return;
+            await deleteSubmission(item.id);
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+
+      async function fetchSubmissions(pinToUse, fromLogin = false) {
+        pinError.hidden = true;
+        if (fromLogin) pinSubmit.disabled = true;
+        btnRefresh.disabled = true;
+
+        try {
+          const res = await fetch(API_URL, {
+            method: 'GET',
+            headers: { 'x-dashboard-pin': pinToUse },
+          });
+
+          if (res.status === 401) {
+            sessionStorage.removeItem(SESSION_KEY);
+            currentPin = '';
+            pinError.textContent = 'Code PIN incorrect.';
+            pinError.hidden = false;
+            showPinScreen();
+            return;
+          }
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          const data = await res.json();
+          currentPin = pinToUse;
+          sessionStorage.setItem(SESSION_KEY, currentPin);
+          showDashboard();
+          renderSubmissions(data.submissions || []);
+        } catch (err) {
+          console.error(err);
+          pinError.textContent = 'Impossible de charger les réponses (vérifie que le site est bien déployé sur Netlify).';
+          pinError.hidden = false;
+        } finally {
+          pinSubmit.disabled = false;
+          btnRefresh.disabled = false;
+        }
+      }
+
+      async function deleteSubmission(id) {
+        try {
+          const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: { 'x-dashboard-pin': currentPin },
+          });
+          if (res.ok) {
+            fetchSubmissions(currentPin);
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function showDashboard() {
+        pinScreen.hidden = true;
+        dashContent.hidden = false;
+        shell.classList.add('unlocked');
+      }
+
+      function showPinScreen() {
+        dashContent.hidden = true;
+        pinScreen.hidden = false;
+        shell.classList.remove('unlocked');
+        pinInput.value = '';
+        pinInput.focus();
+      }
+
+      pinForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = pinInput.value.trim();
+        if (!entered) return;
+        fetchSubmissions(entered, true);
+      });
+
+      btnRefresh.addEventListener('click', () => {
+        if (currentPin) fetchSubmissions(currentPin);
+      });
+
+      btnLock.addEventListener('click', () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        currentPin = '';
+        showPinScreen();
+      });
+
+      if (currentPin) {
+        fetchSubmissions(currentPin);
+      } else {
+        pinInput.focus();
+      }
+    })();
+  </script>
+</body>
+</html>

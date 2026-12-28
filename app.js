@@ -537,6 +537,19 @@
 
   btnEditChoices.addEventListener('click', () => goToStep(2));
 
+  function saveToDashboard(entry) {
+    return fetch('/.netlify/functions/submissions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(entry),
+    }).catch((err) => {
+      console.warn('Dashboard save warning:', err);
+    });
+  }
+
   function sendFormSubmit(payload, retries = 1) {
     return fetch(CONFIG.formSubmitEndpoint, {
       method: 'POST',
@@ -578,18 +591,35 @@
       })
       .join('\n\n');
 
+    const nowFormatted = new Date().toLocaleString('fr-FR');
+    const noteText = state.note.trim() || '(Aucun mot laissé)';
+
     const payload = {
       _subject: 'Stephy a répondu à ton invitation',
       _template: 'table',
       _captcha: 'false',
       Invite: 'Stephy K. Blaise',
-      'Mot pour Wanguy': state.note.trim() || '(Aucun mot laissé)',
+      'Mot pour Wanguy': noteText,
       'Lieux, dates et heures choisis': formattedChoices,
-      'Date de réponse': new Date().toLocaleString('fr-FR'),
+      'Date de réponse': nowFormatted,
     };
 
-    // Envoi FormSubmit en arrière-plan (même requête standard qui marchait, sans keepalive)
+    const dashboardEntry = {
+      invite: 'Stephy K. Blaise',
+      note: noteText,
+      choices: chosen.map((item) => ({
+        name: item.name,
+        dates: item.dates,
+        datesFormatted: item.dates.map(formatIsoDate),
+        times: item.times,
+      })),
+      choicesText: formattedChoices,
+      createdAt: nowFormatted,
+    };
+
+    // Double envoi : sauvegarde dans le dashboard Netlify + email FormSubmit
     if (window.location.protocol !== 'file:') {
+      saveToDashboard(dashboardEntry);
       sendFormSubmit(payload, 1);
     }
 
