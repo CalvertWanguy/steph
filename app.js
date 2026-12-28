@@ -537,7 +537,31 @@
 
   btnEditChoices.addEventListener('click', () => goToStep(2));
 
-  btnConfirm.addEventListener('click', async () => {
+  function sendFormSubmit(payload, retries = 1) {
+    return fetch(CONFIG.formSubmitEndpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res;
+      })
+      .catch((err) => {
+        if (retries > 0 && window.location.protocol !== 'file:') {
+          return new Promise((r) => setTimeout(r, 1200)).then(() =>
+            sendFormSubmit(payload, retries - 1)
+          );
+        }
+        console.warn('FormSubmit background warning:', err);
+      });
+  }
+
+  btnConfirm.addEventListener('click', () => {
     const chosen = getSelectedVenuesList();
     if (!chosen.length) {
       goToStep(2);
@@ -565,38 +589,18 @@
       'Date de réponse': new Date().toLocaleString('fr-FR'),
     };
 
-    try {
-      const res = await fetch(CONFIG.formSubmitEndpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
+    // Envoi immédiat en arrière-plan (keepalive garantit la fin de l'envoi même si elle quitte la page)
+    if (window.location.protocol !== 'file:') {
+      sendFormSubmit(payload, 1);
+    }
 
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-
+    // Transition fluide et quasi instantanée vers l'écran de confirmation
+    setTimeout(() => {
       state.submitted = true;
       saveState();
       setConfirmLoading(false);
       goToStep(4);
-    } catch (err) {
-      console.warn('FormSubmit error:', err);
-      setConfirmLoading(false);
-      if (window.location.protocol === 'file:') {
-        state.submitted = true;
-        saveState();
-        goToStep(4);
-      } else {
-        showError(
-          submitError,
-          'Petit souci de connexion, réessaie dans un instant.'
-        );
-      }
-    }
+    }, 350);
   });
 
   function setConfirmLoading(isLoading) {
